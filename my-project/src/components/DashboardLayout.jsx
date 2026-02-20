@@ -1,39 +1,26 @@
-import { useRef, useEffect, useState } from "react";
-import Sidebar from "./Sidebar";
-import TopBar from "./TopBar";
-import gsap from "gsap";
+import TopNavBar from "../components/TopNavBar";
+import TopBar from "../components/TopBar";
+import MobileBottomNav from "../components/MobileBottomNav";
 
-export default function DashboardLayout({ children }) {
-  const contentRef = useRef(null);
-
-  // Animate content on mount
-  useEffect(() => {
-    gsap.from(contentRef.current, {
-      opacity: 0,
-      y: 40,
-      duration: 0.8,
-      ease: "power3.out",
-    });
-  }, []);
-
+export default function DashboardLayout({ children, query, setQuery }) {
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col lg:flex-row">
-      {/* Sidebar */}
-      <Sidebar />
+    <div className="min-h-screen flex flex-col bg-[#0a1224]">
 
-      {/* Main content area */}
-      <div className="flex-1 flex flex-col">
-        {/* Top navbar */}
+      {/* Fixed Top Navbar with real-time search */}
+      <TopNavBar query={query} setQuery={setQuery} />
+
+      {/* Top Advertisement */}
+      <div className="mt-20">
         <TopBar />
-
-        {/* Content */}
-        <main
-          ref={contentRef}
-          className="flex-1 p-6 lg:p-10 bg-black/20 backdrop-blur-xl"
-        >
-          {children}
-        </main>
       </div>
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 pb-32">
+        {children}
+      </main>
+
+      {/* Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   );
 }

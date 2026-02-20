@@ -1,99 +1,50 @@
 import { useState, useEffect } from "react";
 import DashboardLayout from "../components/DashboardLayout";
 import RecipeGrid from "../components/RecipeGrid";
-import gsap from "gsap";
 
 export default function Dashboard() {
-  const [query, setQuery] = useState("pizza");
-  const [recipes, setRecipes] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [query, setQuery] = useState("chicken");
+  const [debouncedQuery, setDebouncedQuery] = useState(query);
 
-  // Fetch recipes (example: from API or mock)
+  // Debounce effect for search input
   useEffect(() => {
-    if (!query) return;
-    setLoading(true);
-
-    // Mock fetching function
-    const fetchRecipes = async () => {
-      try {
-        // Example: replace with real API
-        const response = await fetch(
-          `https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`
-        );
-        const data = await response.json();
-        setRecipes(data.meals || []);
-      } catch (err) {
-        console.error(err);
-        setRecipes([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    // Add a small animation delay
-    const timer = setTimeout(() => fetchRecipes(), 300);
-    return () => clearTimeout(timer);
+    const handler = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 500);
+    return () => clearTimeout(handler);
   }, [query]);
-
-  // Animate recipe grid on load
-  useEffect(() => {
-    gsap.from(".recipe-card", {
-      opacity: 0,
-      y: 30,
-      stagger: 0.15,
-      duration: 0.8,
-      ease: "power3.out",
-    });
-  }, [recipes]);
 
   return (
     <DashboardLayout>
-      {/* Search */}
-      <div className="mb-6 flex justify-center">
+      {/* Floating Sticky Search Bar */}
+      <div className="sticky top-19 z-50 flex justify-center px-4">
         <input
-          type="text"
-          placeholder="Search any recipe..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full max-w-lg px-4 py-3 rounded-xl bg-black/30 border border-white/10 placeholder-gray-400 text-white focus:outline-none focus:ring-2 focus:ring-orange-400 transition"
+          placeholder="Search any recipe..."
+          className="
+            w-full max-w-2xl
+            px-6 py-4
+            rounded-3xl
+            bg-[#0b1220]/70
+            border border-[#1f2a44]
+            text-white text-lg
+            shadow-xl
+            focus:border-cyan-400
+            focus:ring-2 focus:ring-cyan-400/40
+            outline-none
+            backdrop-blur-md
+            transition
+            duration-300
+            hover:scale-[1.01]
+          "
         />
       </div>
 
-      {/* Loading State */}
-      {loading && (
-        <p className="text-center text-gray-300 mt-10">Loading recipes...</p>
-      )}
-
-      {/* Empty State */}
-      {!loading && recipes.length === 0 && (
-        <p className="text-center text-gray-300 mt-10">
-          No recipes found for "{query}"
-        </p>
-      )}
-
-      {/* Recipe Grid */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {!loading &&
-          recipes.map((recipe) => (
-            <div
-              key={recipe.idMeal}
-              className="recipe-card relative bg-black/50 backdrop-blur-2xl border border-white/10 rounded-2xl overflow-hidden shadow-lg hover:scale-105 hover:shadow-[0_25px_50px_rgba(255,140,0,0.4)] transition-transform duration-300 cursor-pointer"
-            >
-              <img
-                src={recipe.strMealThumb}
-                alt={recipe.strMeal}
-                className="w-full h-48 object-cover rounded-t-2xl"
-              />
-              <div className="p-4">
-                <h3 className="text-lg font-semibold text-white mb-1">
-                  {recipe.strMeal}
-                </h3>
-                <p className="text-gray-300 text-sm">
-                  {recipe.strArea} - {recipe.strCategory}
-                </p>
-              </div>
-            </div>
-          ))}
+      {/* Scrollable Recipe Section */}
+      <div className="mt-6 p-4 overflow-y-auto">
+        {/* RecipeGrid handles responsive right-alignment */}
+        <RecipeGrid query={debouncedQuery} />
       </div>
     </DashboardLayout>
   );

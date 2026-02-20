@@ -1,41 +1,21 @@
-import { useRef, useEffect } from "react";
-import gsap from "gsap";
-
 export default function RecipeCard({ recipe }) {
-  const cardRef = useRef(null);
-
-  // GSAP entrance animation
-  useEffect(() => {
-    gsap.from(cardRef.current, {
-      opacity: 0,
-      y: 30,
-      duration: 0.8,
-      ease: "power3.out",
-    });
-  }, []);
-
   return (
-    <div
-      ref={cardRef}
-      className="bg-black/20 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl hover:scale-105 transition-transform"
-    >
+    <div className="bg-[#0b1220]  border-[#1f2a44] rounded-2xl overflow-hidden shadow-lg hover:scale-105 transition transform">
       <img
-        src={recipe.image}
-        alt={recipe.title}
-        className="w-full h-48 object-cover"
+        src={recipe.strMealThumb}
+        alt={recipe.strMeal}
+        className="w-full h-48 object-cover rounded-t-2xl"
       />
       <div className="p-4 flex flex-col gap-2">
-        <h3 className="text-white font-semibold text-lg">{recipe.title}</h3>
-        {recipe.nutrition?.nutrients && (
-          <p className="text-gray-300 text-sm">
-            Calories: {Math.round(recipe.nutrition.nutrients[0]?.amount || 0)}
-          </p>
-        )}
+        <h3 className="text-white font-bold text-lg">{recipe.strMeal}</h3>
+        <p className="text-gray-300 text-sm">
+          {recipe.strInstructions?.slice(0, 80)}...
+        </p>
         <a
-          href={recipe.sourceUrl || "#"}
+          href={recipe.strSource || recipe.strYoutube || "#"}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 px-4 py-2 bg-gradient-to-r from-orange-400 to-red-500 rounded-xl text-white text-center font-medium shadow hover:scale-105 transition"
+          className="mt-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-xl text-white text-center font-semibold shadow transition"
         >
           View Recipe
         </a>

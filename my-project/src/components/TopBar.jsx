@@ -1,33 +1,66 @@
-import { useRef, useEffect } from "react";
-import gsap from "gsap";
+import { FiLogOut, FiMoon, FiSun } from "react-icons/fi";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
-export default function TopBar() {
-  const barRef = useRef(null);
+export default function TopNav(){
 
-  useEffect(() => {
-    gsap.from(barRef.current, {
-      y: -30,
-      opacity: 0,
-      duration: 0.8,
-      ease: "power3.out",
-    });
-  }, []);
+  const [dark,setDark]=useState(true);
 
-  return (
-    <div
-      ref={barRef}
-      className="flex items-center justify-between p-4 lg:p-6 bg-black/20 backdrop-blur-xl border-b border-white/10 shadow-md rounded-b-2xl mb-6"
-    >
-      <input
-        type="text"
-        placeholder="Search for recipes..."
-        className="w-full max-w-lg px-4 py-2 rounded-xl bg-black/30 border border-white/10 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 text-white"
-      />
-      <div className="ml-4">
-        <div className="w-10 h-10 rounded-full bg-orange-400 flex items-center justify-center text-black font-bold">
-          A
-        </div>
+  const toggleTheme=()=>{
+    document.documentElement.classList.toggle("dark");
+    setDark(!dark);
+  };
+
+  const logout=()=>{
+    alert("Logout clicked");
+  };
+
+  return(
+
+    <div className="
+      fixed top-0 left-0 right-0
+      h-16
+      bg-[#0b1220]/85
+      backdrop-blur-xl
+      border-b border-[#1f2a44]
+      flex items-center justify-between
+      px-6
+      z-[998]
+      shadow-lg
+    ">
+
+      {/* LOGO */}
+      <h1 className="text-white font-bold text-lg">
+        🍴 Recipe Dashboard
+      </h1>
+
+      {/* RIGHT BUTTONS */}
+      <div className="flex items-center gap-3">
+
+        {/* THEME TOGGLE */}
+        <button
+          onClick={toggleTheme}
+          className="p-2 rounded-xl bg-[#111a30] hover:bg-[#18233f] text-white transition"
+        >
+          {dark ? <FiSun/> : <FiMoon/>}
+        </button>
+
+        {/* LOGOUT */}
+       <Link
+  to="/"
+  className="
+    px-4 py-2
+    rounded-xl
+    bg-red-500 hover:bg-red-600
+    text-white font-semibold
+    transition
+  "
+>
+  Logout
+</Link>
+
       </div>
+
     </div>
   );
 }

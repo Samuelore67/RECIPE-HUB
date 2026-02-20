@@ -6,40 +6,52 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function SignUp() {
+
   const btnRef = useRef(null);
-  const { user, loginWithGoogle, registerWithEmail } = useAuth();
   const navigate = useNavigate();
+  const { user, loginWithGoogle, registerWithEmail } = useAuth();
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [name,setName]=useState("");
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const [error,setError]=useState("");
+  const [loading,setLoading]=useState(false);
 
-  // Redirect if already logged in
-  useEffect(() => {
-    if (user) navigate("/dashboard");
-  }, [user, navigate]);
+  // redirect if already logged in
+  useEffect(()=>{
+    if(user) navigate("/dashboard");
+  },[user,navigate]);
 
-  // Button hover animation
-  const handleHover = () =>
-    gsap.to(btnRef.current, { scale: 1.05, duration: 0.25 });
-  const handleLeave = () =>
-    gsap.to(btnRef.current, { scale: 1, duration: 0.25 });
+  // animation
+  const handleHover=()=>gsap.to(btnRef.current,{scale:1.05,duration:.25});
+  const handleLeave=()=>gsap.to(btnRef.current,{scale:1,duration:.25});
 
-  // Handle email/password signup
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e)=>{
     e.preventDefault();
-    setError("");
-    setLoading(true);
 
-    try {
-      await registerWithEmail(name, email, password);
+    if(!email.includes("@")){
+      setError("Enter valid email");
+      return;
+    }
+
+    if(password.length < 6){
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
+    try{
+      setError("");
+      setLoading(true);
+
+      await registerWithEmail(name,email,password);
+
       navigate("/dashboard");
-    } catch (err) {
-      setError("Failed to create account. Try again.");
+
+    }catch(err){
       console.error(err);
-    } finally {
+      setError(err.message || "Signup failed");
+
+    }finally{
       setLoading(false);
     }
   };
@@ -49,61 +61,70 @@ function SignUp() {
       title="Create Account"
       subtitle="Join RecipeHub and save your favorites"
     >
+
       <form className="space-y-5" onSubmit={handleSubmit}>
-        {/* GOOGLE SIGN UP */}
+
+        {/* GOOGLE */}
         <button
           type="button"
-          onClick={() => loginWithGoogle().then(() => navigate("/dashboard"))}
+          onClick={async()=>{
+            try{
+              await loginWithGoogle();
+              navigate("/dashboard");
+            }catch(e){
+              setError(e.message);
+            }
+          }}
           className="w-full flex items-center justify-center gap-3 py-3 rounded-xl bg-white text-black font-medium shadow hover:scale-105 transition"
         >
-          <FcGoogle size={22} />
+          <FcGoogle size={22}/>
           Continue with Google
         </button>
 
-        {/* Divider */}
+        {/* divider */}
         <div className="flex items-center gap-4">
-          <span className="h-px bg-white/20 flex-1" />
+          <span className="h-px bg-white/20 flex-1"/>
           <span className="text-xs text-gray-400">OR</span>
-          <span className="h-px bg-white/20 flex-1" />
+          <span className="h-px bg-white/20 flex-1"/>
         </div>
 
-        {/* Error message */}
-        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+        {error && (
+          <p className="text-red-500 text-sm text-center">{error}</p>
+        )}
 
-        {/* Email/Password Sign Up */}
         <input
           type="text"
           placeholder="Full name"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={e=>setName(e.target.value)}
           required
-          className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:ring-2 focus:ring-orange-400 outline-none transition"
+          className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:ring-2 focus:ring-orange-400 outline-none"
         />
+
         <input
           type="email"
           placeholder="Email address"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={e=>setEmail(e.target.value)}
           required
-          className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:ring-2 focus:ring-orange-400 outline-none transition"
+          className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:ring-2 focus:ring-orange-400 outline-none"
         />
+
         <input
           type="password"
           placeholder="Password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={e=>setPassword(e.target.value)}
           required
-          className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:ring-2 focus:ring-orange-400 outline-none transition"
+          className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:ring-2 focus:ring-orange-400 outline-none"
         />
 
-        {/* Submit Button */}
         <button
           ref={btnRef}
           onMouseEnter={handleHover}
           onMouseLeave={handleLeave}
-          type="submit"
           disabled={loading}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-orange-400 to-red-500 text-white font-semibold shadow-lg disabled:opacity-50"
+          className="w-full py-3 rounded-xl bg-gradient-to-r from-orange-400 to-red-500 text-white font-semibold disabled:opacity-50"
         >
           {loading ? "Creating Account..." : "Sign Up"}
         </button>
@@ -114,7 +135,9 @@ function SignUp() {
             Sign In
           </NavLink>
         </p>
+
       </form>
+
     </AuthLayout>
   );
 }
